@@ -48,6 +48,7 @@ const copy = {
     password: "Senha",
     enter: "Entrar",
     wrong: "Senha incorreta.",
+    offline: "O banco de dados está fora do ar agora (o Supabase grátis pausa por inatividade). A senha não foi testada; tente de novo em alguns minutos.",
     loading: "Carregando…",
     period: "Período",
     days: (n: number) => `${n} dias`,
@@ -99,6 +100,7 @@ const copy = {
     password: "Password",
     enter: "Enter",
     wrong: "Wrong password.",
+    offline: "The database is offline right now (free Supabase projects pause when idle). Your password was not checked; try again in a few minutes.",
     loading: "Loading…",
     period: "Period",
     days: (n: number) => `${n} days`,
@@ -164,7 +166,7 @@ export function InsightsApp({ lang }: { lang: Locale }) {
   const [input, setInput] = useState("");
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Data | null>(null);
-  const [state, setState] = useState<"idle" | "loading" | "wrong">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "wrong" | "offline">("idle");
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [notify, setNotify] = useState<"on" | "off" | null>(null);
 
@@ -182,7 +184,7 @@ export function InsightsApp({ lang }: { lang: Locale }) {
       body: JSON.stringify({ key: k, days: d }),
     });
     if (!res.ok) {
-      setState("wrong");
+      setState(res.status === 503 ? "offline" : "wrong");
       setKey(null);
       try {
         sessionStorage.removeItem(KEY);
@@ -214,7 +216,7 @@ export function InsightsApp({ lang }: { lang: Locale }) {
     if (key) load(key, days);
   }, [key, days, load]);
 
-  if (!key || (!data && state === "wrong")) {
+  if (!key || (!data && (state === "wrong" || state === "offline"))) {
     return (
       <form
         className="grid-frame min-h-[70svh] content-center py-24"
@@ -241,9 +243,9 @@ export function InsightsApp({ lang }: { lang: Locale }) {
               {c.enter}
             </button>
           </div>
-          {state === "wrong" && (
+          {(state === "wrong" || state === "offline") && (
             <p role="alert" className="mt-3 text-sm text-danger">
-              {c.wrong}
+              {state === "offline" ? c.offline : c.wrong}
             </p>
           )}
         </div>

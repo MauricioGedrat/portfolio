@@ -12,7 +12,9 @@ export async function POST(request: Request) {
   const days = Math.min(365, Math.max(1, Number(body.days) || 30));
   if (!key) return Response.json({ error: "unauthorized" }, { status: 401 });
 
-  const { data } = await rpc<Record<string, unknown> | null>("get_insights", { p_key: key, p_days: days });
+  const { ok, data } = await rpc<Record<string, unknown> | null>("get_insights", { p_key: key, p_days: days });
+  // Database unreachable (e.g. the free Supabase project paused): not the visitor's password's fault.
+  if (!ok) return Response.json({ error: "unavailable" }, { status: 503 });
   if (!data) return Response.json({ error: "unauthorized" }, { status: 401 });
   return Response.json(data, { headers: { "Cache-Control": "no-store" } });
 }

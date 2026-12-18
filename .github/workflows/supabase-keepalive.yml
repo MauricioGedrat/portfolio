@@ -1,0 +1,19 @@
+# Second keep-alive for the free Supabase project (the Vercel cron alone let it pause).
+# Calls the public keepalive() function every 2 days; the publishable key is already public in the site.
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: "23 11 */2 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call keepalive()
+        run: |
+          code=$(curl -s -o /tmp/out -w "%{http_code}" -X POST \
+            "https://brczkncaqyhuxkmhczfx.supabase.co/rest/v1/rpc/keepalive" \
+            -H "apikey: sb_publishable_sF-lz0QAdNiGP0DBjuYHSQ_9F69b4kw" \
+            -H "Content-Type: application/json" -d '{}')
+          cat /tmp/out; echo; echo "HTTP $code"
+          test "$code" = "200"
